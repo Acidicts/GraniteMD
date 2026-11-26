@@ -6,9 +6,9 @@
 #  email_address          :string           not null
 #  first_name             :string
 #  last_name              :string
-#  organisation_locked    :boolean
 #  password_digest        :string           not null
 #  role                   :integer
+#  setup                  :boolean
 #  username               :string
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null

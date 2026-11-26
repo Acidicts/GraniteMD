@@ -2,6 +2,8 @@ class Dashboard::OrganisationsController < DashboardController
   before_action :set_organisation, only: %i[ show edit update destroy ]
   before_action :set_organisation_application, only: %i[ appeal ]
 
+  helper_method :org_admin?
+
   def index
     @organisations = current_user.organisations.order(name: :desc)
     @organisation_applications = OrganisationApplication.where(owner_id: current_user.id).where.missing(:organisation).order(created_at: :desc)
@@ -76,12 +78,31 @@ class Dashboard::OrganisationsController < DashboardController
 
   private
 
+  def org_admin?
+    set_organisation unless @organisation
+    return false unless @organisation
+
+    current_user.admin? || current_user.organisation_memberships.where(organisation: @organisation, role: %i[admin owner], status: :accepted).exists?
+  end
+
   def organisation_params
     params.require(:organisation).permit(:name)
   end
 
   def organisation_application_params
     params.require(:organisation_application).permit(:name, :pitch)
+  end
+
+  def require_org_admin
+    return true if current_user.admin?
+    return true if @organisation &&
+              current_user.organisation_memberships
+                          .where(organisation: @organisation, role: %w[admin owner], status: :accepted)
+                          .exists?
+
+    redirect_to dashboard_organisations_path,
+                alert: "You must be an organisation admin to do this."
+    false
   end
 
   def set_organisation

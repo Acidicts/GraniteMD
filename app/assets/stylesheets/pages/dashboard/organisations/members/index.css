@@ -100,7 +100,11 @@
 }
 
 .member__content {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
     margin-left: 1rem;
+    width: 100%;
 }
 
 .member__context-name-container {
@@ -113,4 +117,34 @@
     font-size: 0.8rem;
     margin-top: 0.5rem;
     margin-left: 0.25rem;
+}
+
+.member__context-opps-container {
+    display: inline-grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+
+    margin-left: auto;
+}
+
+.member__context-status {
+    box-sizing: border-box;
+    border-radius: 1.5rem;
+    padding: 0.25rem 0.5rem;
+    border: var(--border) 2px solid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.member__context-role {
+    box-sizing: border-box;
+    border-radius: 1.5rem;
+    padding: 0.25rem 0.5rem;
+    border: var(--border) 2px solid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
 }

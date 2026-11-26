@@ -20,7 +20,9 @@
                     </select>
                     <label for="paginator">Per Page</label>
                 </div>
-                <%= link_to "New User", invite_dashboard_organisation_members_path(@organisation), class: "btn btn-primary" %>
+                <% if org_admin? %>
+                    <%= link_to "New User", invite_dashboard_organisation_members_path(@organisation), class: "btn btn-primary" %>
+                <% end %>
             </div>
         </div>
 

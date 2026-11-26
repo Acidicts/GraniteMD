@@ -85,7 +85,7 @@ Rails.application.routes.draw do
       resources :members, only: %i[index show], controller: "organisations/members" do
         collection do
           get :invite
-          post :invite
+          post :invite, to: "create_invite"
         end
       end
       resources :teams, only: %i[index show new edit create update], controller: "organisations/teams"

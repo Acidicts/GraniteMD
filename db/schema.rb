@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_22_225342) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_23_212838) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -66,6 +66,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_225342) do
     t.index ["workspace_id"], name: "index_folders_on_workspace_id"
   end
 
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.boolean "read"
+    t.string "title"
+    t.text "message"
+    t.integer "urgency"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
   create_table "organisation_applications", force: :cascade do |t|
     t.integer "status"
     t.string "name"
@@ -76,6 +87,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_225342) do
     t.boolean "appeal_locked", default: false, null: false
     t.string "public_id"
     t.index ["public_id"], name: "index_organisation_applications_on_public_id", unique: true
+  end
+
+  create_table "organisation_memberships", force: :cascade do |t|
+    t.bigint "organisation_id", null: false
+    t.integer "status"
+    t.integer "role"
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organisation_id", "user_id"], name: "index_organisation_memberships_on_organisation_id_and_user_id", unique: true
+    t.index ["organisation_id"], name: "index_organisation_memberships_on_organisation_id"
+    t.index ["user_id"], name: "index_organisation_memberships_on_user_id"
   end
 
   create_table "organisations", force: :cascade do |t|
@@ -308,6 +331,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_225342) do
     t.string "last_name"
     t.string "username"
     t.bigint "organisation_locked_id"
+    t.boolean "setup"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["organisation_locked_id"], name: "index_users_on_organisation_locked_id"
     t.index ["username"], name: "index_users_on_username_trgm", opclass: :gin_trgm_ops, using: :gin
@@ -343,6 +367,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_225342) do
   add_foreign_key "audits", "users"
   add_foreign_key "folders", "folders", column: "parent_id"
   add_foreign_key "folders", "workspaces"
+  add_foreign_key "notifications", "users"
+  add_foreign_key "organisation_memberships", "organisations"
+  add_foreign_key "organisation_memberships", "users"
   add_foreign_key "organisations", "organisation_applications"
   add_foreign_key "organisations_users", "organisations"
   add_foreign_key "organisations_users", "users"

@@ -19,6 +19,7 @@ RSpec.describe "Dashboard::Organisations::Members", type: :request do
       user = create(:user)
       organisation = create(:organisation)
       organisation.users << user unless organisation.users.include?(user)
+      create(:organisation_membership, organisation: organisation, user: user, status: :accepted, role: :admin)
 
       sign_in user
       get invite_dashboard_organisation_members_path(organisation)

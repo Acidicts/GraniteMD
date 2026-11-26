@@ -29,6 +29,7 @@ class Organisation < ApplicationRecord
 
   has_and_belongs_to_many :users
   has_many :workspaces
+  has_many :organisation_memberships, dependent: :destroy
 
   has_many :audits, as: :auditable, dependent: :destroy
 
@@ -36,6 +37,7 @@ class Organisation < ApplicationRecord
   validates :public_id, uniqueness: { case_sensitive: false }
 
   before_validation :ensure_public_id, if: -> { public_id.blank? }
+  before_validation :ensure_members_invited, if: -> { member_sync_needed? }
 
   has_one_attached :image do |attachable|
     attachable.variant :list, resize_to_limit: [ 400, 400 ], format: :webp, saver: { quality: 75, strip: true }
@@ -52,6 +54,11 @@ class Organisation < ApplicationRecord
     DEFAULT_STORAGE
   end
 
+  def check_member_synced
+    return unless member_sync_needed?
+    ensure_members_invited
+  end
+
   private
 
   def ensure_public_id
@@ -59,5 +66,32 @@ class Organisation < ApplicationRecord
       self.public_id = SecureRandom.alphanumeric(8).downcase
       break unless self.class.where("LOWER(public_id) = ?", public_id).exists?
     end
+  end
+
+  def member_sync_needed?
+    accepted_membership_user_ids = organisation_memberships.where(status: :accepted).select(:user_id)
+    users.where.not(id: accepted_membership_user_ids).exists? ||
+      User.where(id: accepted_membership_user_ids).where.not(id: users.select(:id)).exists?
+  end
+
+  def ensure_members_invited
+    users.where.not(id: organisation_memberships.select(:user_id)).find_each do |user|
+      role = user.id == owner_id ? :owner : :member
+      begin
+        organisation_memberships.create!(user: user, status: :accepted, role: role)
+      rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
+        next
+      end
+    end
+
+    User.where(id: organisation_memberships.where(status: :accepted).select(:user_id))
+        .where.not(id: users.select(:id))
+        .find_each do |user|
+          begin
+            users << user
+          rescue ActiveRecord::RecordNotUnique
+            next
+          end
+        end
   end
 end

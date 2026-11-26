@@ -1,6 +1,60 @@
 <%= turbo_frame_tag "workspace_show_content" do %>
+  <%= stylesheet_link_tag "components/forms" %>
+  <%= stylesheet_link_tag "pages/dashboard/organisations/members/invite" %>
   <%= render "dashboard/organisations/organisations_navbar" %>
+
   <div class="workspace__members-actions">
-    <p>Member invitations are coming soon.</p>
+    <%= link_to "Back to Members", dashboard_organisation_members_path(@organisation), class: "btn btn-secondary", data: { turbo_frame: "workspace_show_content", turbo_action: "advance" } %>
+  </div>
+
+  <div class="workspace__members-invite-content">
+    <%= form_with model: @user, url: invite_dashboard_organisation_members_path(@organisation), method: :post, class: "workspace__members-invite-form" do |f| %>
+      <div class="workspace__members-invite-form-div">
+        <div class="workspace__members-invite-form-heading">
+          <span class="workspace__members-invite-form-heading__title">Invite User</span>
+          <span class="workspace__members-invite-form-heading__sub-title">to <%= @organisation.name %></span>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :email_address, "Email address", class: "label" %>
+          <%= f.email_field :email_address, class: "input", required: true, autocomplete: "email", required: true %>
+        </div>
+
+        <div class="workspace__members-invite-form-row">
+          <div class="form-group">
+            <%= f.label :role, class: "label" %>
+            <%= f.select :role, options_for_select(OrganisationMembership.roles.except("owner").keys.map { |role| [role.humanize, role] }, @invite_role.presence || "member"), {}, class: "select", required: true %>
+          </div>
+
+          <label class="check workspace__members-invite-form-check">
+            <%= hidden_field_tag "user[organisation_locked]", "0" %>
+            <%= check_box_tag "user[organisation_locked]", "1", @invite_organisation_locked %>
+            Organisation owned account
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <%= link_to "Cancel", dashboard_organisation_members_path(@organisation), class: "btn btn-secondary" %>
+          <%= f.submit "Invite", class: "btn btn-primary" %>
+        </div>
+      </div>
+    <% end %>
+
+    <aside class="workspace__members-invite-aside" aria-label="Invitation information">
+      <div class="workspace__members-invite-aside__card">
+        <h2 class="workspace__members-invite-aside__title">About invitations</h2>
+        <p class="workspace__members-invite-aside__text">Invite someone to <%= @organisation.name %> by email. They’ll receive a notification after the invite is created.</p>
+
+        <div class="workspace__members-invite-aside__section">
+          <h3 class="workspace__members-invite-aside__section-title">Role</h3>
+          <p class="workspace__members-invite-aside__text">Choose the access level for the new member. Owner access isn’t assigned from this form.</p>
+        </div>
+
+        <div class="workspace__members-invite-aside__section">
+          <h3 class="workspace__members-invite-aside__section-title">Organisation owned account</h3>
+          <p class="workspace__members-invite-aside__text">Use this for accounts managed by the organisation, such as shared or provisioned users.</p>
+        </div>
+      </div>
+    </aside>
   </div>
 <% end %>

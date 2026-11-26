@@ -6,9 +6,9 @@
 #  email_address          :string           not null
 #  first_name             :string
 #  last_name              :string
-#  organisation_locked    :boolean
 #  password_digest        :string           not null
 #  role                   :integer
+#  setup                  :boolean
 #  username               :string
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -35,6 +35,9 @@ class User < ApplicationRecord
 
   has_and_belongs_to_many :workspaces
   has_and_belongs_to_many :organisations
+  has_many :organisation_memberships, dependent: :destroy
+
+  has_many :notifications, dependent: :destroy
 
   has_many :audits, as: :auditable, dependent: :destroy
 
@@ -50,8 +53,10 @@ class User < ApplicationRecord
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :username, with: ->(u) { u.strip.downcase }
 
-  validates :username, uniqueness: { case_sensitive: false, message: "Username in Use" }
-  validates :email_address, uniqueness: { message: "Email in Use" }
+  before_validation :set_username, if: -> { username.to_s.strip.blank? }
+
+  validates :username, uniqueness: { case_sensitive: false, message: "Username in Use" }, presence: true
+  validates :email_address, uniqueness: { message: "Email in Use" }, presence: true
   validates :password,
             length: { minimum: 8 },
             format: {
@@ -62,6 +67,8 @@ class User < ApplicationRecord
   validates :password_confirmation, presence: true, if: -> { password.present? }
 
   belongs_to :organisation_locked, class_name: "Organisation", optional: true
+
+  attribute :setup, :boolean, default: true
 
   attribute :first_name, :string, default: ""
   attribute :last_name, :string, default: ""
@@ -125,14 +132,28 @@ class User < ApplicationRecord
   private
 
   def send_greet_email
-    EmailMailer.send_email(
-      to: email_address,
-      subject: "Welcome to GraniteMD",
-      body: "Welcome to GraniteMD get started <a href=\"#{dashboard_url}\">here</a>"
-    ).deliver_later(priority: 5)
+    if setup
+      EmailMailer.send_email(
+        to: email_address,
+        subject: "Welcome to GraniteMD",
+        body: "Welcome to GraniteMD get started <a href=\"#{dashboard_url}\">here</a>"
+      ).deliver_later(priority: 5)
+    else
+      EmailMailer.send_email(
+        to: email_address,
+        subject: "You've been invited to GraniteMD",
+        body: "You've been invited to GraniteMD. Get started <a href=\"#{dashboard_url}\">here</a>"
+      ).deliver_later(priority: 5)
+    end
   end
 
   def dashboard_url
     URI.join(ENV.fetch("APP_HOST") { Granitemd.app_host(env_key: "APP_HOST", default: "granitemd.bing-bong.uk") }, "dashboard").to_s
+  end
+
+  def set_username
+    return unless username.to_s.strip.blank?
+
+    self.username = "user_#{SecureRandom.hex(12)}"
   end
 end
