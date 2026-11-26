@@ -26,6 +26,7 @@
 #
 class User < ApplicationRecord
   PASSWORD_RESET_TOKEN_TTL = 15.minutes
+  SSO_LOGIN_TOKEN_TTL = 15.minutes
   DEFAULT_STORAGE = 50.megabytes
 
   has_secure_password
@@ -42,6 +43,10 @@ class User < ApplicationRecord
   has_many :audits, as: :auditable, dependent: :destroy
 
   generates_token_for :password_reset, expires_in: PASSWORD_RESET_TOKEN_TTL do
+    password_digest
+  end
+
+  generates_token_for :sso_login, expires_in: SSO_LOGIN_TOKEN_TTL do
     password_digest
   end
 
@@ -129,8 +134,6 @@ class User < ApplicationRecord
     end
   end
 
-  private
-
   def send_greet_email
     if setup
       EmailMailer.send_email(
@@ -142,13 +145,19 @@ class User < ApplicationRecord
       EmailMailer.send_email(
         to: email_address,
         subject: "You've been invited to GraniteMD",
-        body: "You've been invited to GraniteMD. Get started <a href=\"#{dashboard_url}\">here</a>"
+        body: "You've been invited to GraniteMD. Get started <a href=\"#{sso_login_url}?email_address=#{CGI.escape(email_address)}\">here</a>"
       ).deliver_later(priority: 5)
     end
   end
 
+  private
+
   def dashboard_url
     URI.join(ENV.fetch("APP_HOST") { Granitemd.app_host(env_key: "APP_HOST", default: "granitemd.bing-bong.uk") }, "dashboard").to_s
+  end
+
+  def sso_login_url
+    URI.join(ENV.fetch("APP_HOST") { Granitemd.app_host(env_key: "APP_HOST", default: "granitemd.bing-bong.uk") }, "sso-login").to_s
   end
 
   def set_username

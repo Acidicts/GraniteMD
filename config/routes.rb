@@ -10,6 +10,9 @@ Rails.application.routes.draw do
   end
 
   controller :sessions do
+    get "sso-login"   => :sso, as: :sso_login
+    post "sso-login"  => :sso
+
     get    "login"  => :new
     post   "login"  => :create
     delete "logout" => :destroy

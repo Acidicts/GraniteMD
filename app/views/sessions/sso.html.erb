@@ -1,0 +1,16 @@
+<%= stylesheet_link_tag "components/forms" %>
+<%= stylesheet_link_tag "pages/sessions/sso" %>
+
+<div class="login-box">
+  <h3>Send SSO Login Link</h3>
+  <%= form_with url: sso_login_path, method: :post do |f| %>
+    <%= f.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "Enter your email address", value: params[:email_address], class: "field input" %><br>
+    <%= f.submit "Send Link", class: "btn btn-primary" %>
+  <% end %>
+  <br>
+  <div class="actions">
+    <p>
+        Don't have an account <%= link_to "Sign Up", signup_path, class: "hyperlink_muted" %>
+    </p>
+  </div>
+</div>
