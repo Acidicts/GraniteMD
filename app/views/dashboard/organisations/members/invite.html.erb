@@ -17,13 +17,22 @@
 
         <div class="form-group">
           <%= f.label :email_address, "Email address", class: "label" %>
-          <%= f.email_field :email_address, class: "input", required: true, autocomplete: "email", required: true %>
+          <%= f.email_field :email_address, class: "input", required: true, autocomplete: "email" %>
         </div>
 
         <div class="workspace__members-invite-form-row">
           <div class="form-group">
             <%= f.label :role, class: "label" %>
-            <%= f.select :role, options_for_select(OrganisationMembership.roles.except("owner").keys.map { |role| [role.humanize, role] }, @invite_role.presence || "member"), {}, class: "select", required: true %>
+            <%= f.select :role,
+                options_for_select(
+                  OrganisationMembership.roles.keys
+                    .without(*["owner", ("admin" if !org_owner?)].compact)
+                    .map { |role| [role.humanize, role] },
+                  @invite_role.presence || "member"
+                ),
+                {},
+                class: "select",
+                required: true %>
           </div>
 
           <label class="check workspace__members-invite-form-check">

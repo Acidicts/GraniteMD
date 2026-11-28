@@ -42,6 +42,8 @@ class User < ApplicationRecord
 
   has_many :audits, as: :auditable, dependent: :destroy
 
+  before_destroy :inherit_owner_orgs, prepend: true
+
   generates_token_for :password_reset, expires_in: PASSWORD_RESET_TOKEN_TTL do
     password_digest
   end
@@ -151,6 +153,24 @@ class User < ApplicationRecord
   end
 
   private
+
+  # Code for setting new owner for orgs when user account is deleted
+  def inherit_owner_orgs
+    memberships = organisation_memberships.where(status: :accepted, role: :owner)
+    memberships.find_each do |membership|
+      organisation = membership.organisation
+      replacement = organisation.organisation_memberships
+                                .where(status: :accepted, role: %i[ admin member ])
+                                .where.not(id: membership.id)
+                                .order(role: :desc, created_at: :asc)
+                                .first
+      new_user = replacement&.user
+
+      membership.update!(role: :unaffiliated)
+      organisation.update!(owner: new_user)
+      organisation.check_member_synced
+    end
+  end
 
   def dashboard_url
     URI.join(ENV.fetch("APP_HOST") { Granitemd.app_host(env_key: "APP_HOST", default: "granitemd.bing-bong.uk") }, "dashboard").to_s

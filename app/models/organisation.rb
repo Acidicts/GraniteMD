@@ -69,12 +69,42 @@ class Organisation < ApplicationRecord
   end
 
   def member_sync_needed?
-    accepted_membership_user_ids = organisation_memberships.where(status: :accepted).select(:user_id)
+    # Site Admin Needed if the Org is orphanned by owner, owner can be transfered but not demoted, owner should never be nil unless created as nil
+    # This is rare case as unless the account is deleted this shouldn't happen
+    accepted_memberships = organisation_memberships.where(status: :accepted)
+    return false if users.none? && accepted_memberships.none?
+
+    unless accepted_memberships.where(role: :owner).exists?
+      return true if self.owner.present?
+      return true if accepted_memberships.where(role: %i[admin member]).exists?
+    end
+
+    accepted_membership_user_ids = accepted_memberships.select(:user_id)
     users.where.not(id: accepted_membership_user_ids).exists? ||
       User.where(id: accepted_membership_user_ids).where.not(id: users.select(:id)).exists?
   end
 
   def ensure_members_invited
+    unless organisation_memberships.where(status: :accepted, role: :owner).exists?
+      if self.owner.present?
+        membership = organisation_memberships.find_by(user: self.owner)
+        if membership
+          membership.update!(status: :accepted, role: :owner) unless membership.accepted? && membership.owner?
+        else
+          organisation_memberships.create!(user: self.owner, status: :accepted, role: :owner)
+        end
+      else
+        promoted = organisation_memberships.where(status: :accepted, role: %i[admin member]).order(role: :desc, created_at: :asc).first
+        if promoted
+          promoted.update!(role: :owner)
+          if owner_id != promoted.user_id
+            self.owner_id = promoted.user_id
+            update_column(:owner_id, promoted.user_id) if persisted?
+          end
+        end
+      end
+    end
+
     users.where.not(id: organisation_memberships.select(:user_id)).find_each do |user|
       role = user.id == owner_id ? :owner : :member
       begin

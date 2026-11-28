@@ -2,7 +2,7 @@ class Dashboard::OrganisationsController < DashboardController
   before_action :set_organisation, only: %i[ show edit update destroy ]
   before_action :set_organisation_application, only: %i[ appeal ]
 
-  helper_method :org_admin?
+  helper_method :org_admin?, :org_owner?
 
   def index
     @organisations = current_user.organisations.order(name: :desc)
@@ -83,6 +83,13 @@ class Dashboard::OrganisationsController < DashboardController
     return false unless @organisation
 
     current_user.admin? || current_user.organisation_memberships.where(organisation: @organisation, role: %i[admin owner], status: :accepted).exists?
+  end
+
+  def org_owner?
+    set_organisation unless @organisation
+    return false unless @organisation
+
+    current_user.admin? || current_user.organisation_memberships.where(organisation: @organisation, role: %i[owner], status: :accepted).exists?
   end
 
   def organisation_params

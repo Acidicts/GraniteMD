@@ -20,6 +20,7 @@ class Dashboard::Organisations::MembersController < Dashboard::OrganisationsCont
                       .limit(per_page)
     @organisation_memberships_by_user_id = @organisation.organisation_memberships
                                                         .where(user_id: @members.select(:id))
+                                                        .order(:status)
                                                         .index_by(&:user_id)
 
     if turbo_frame_request_id == "workspace_show_content-members"
@@ -43,6 +44,7 @@ class Dashboard::Organisations::MembersController < Dashboard::OrganisationsCont
     @invite_organisation_locked = organisation_locked.present?
 
     return redirect_to dashboard_organisation_members_path(@organisation), alert: "You cannot invite a user with this role" unless role
+    return redirect_to dashboard_organisation_members_path(@organisation), alert: "Only organisation owners can invite admins" if role == "admin" && !org_owner?
 
     if permitted[:email_address].to_s.blank?
       @user ||= User.new(email_address: permitted[:email_address])
@@ -64,7 +66,7 @@ class Dashboard::Organisations::MembersController < Dashboard::OrganisationsCont
           if existing_memberships.none?
             backfill_role = @organisation.owner_id == user.id ? "owner" : "member"
             user.organisation_memberships.create!(organisation: @organisation, status: :accepted, role: backfill_role)
-            invite_failed = :already_member
+            invite_failed = :invite_backfilled
             break
           elsif existing_memberships.where(status: %i[rejected removed]).exists?
             @organisation.users.delete(user)
@@ -117,6 +119,7 @@ class Dashboard::Organisations::MembersController < Dashboard::OrganisationsCont
       return render_invite(status: :unprocessable_content)
     end
 
+    return redirect_to dashboard_organisation_members_path(@organisation), alert: "This user is already in the organisation" if invite_failed == :invite_backfilled
     return redirect_to dashboard_organisation_members_path(@organisation), alert: "This user is already invited to or in the organisation" if invite_failed == :already_member
     return render_invite(status: invite_failed) if invite_failed
 
