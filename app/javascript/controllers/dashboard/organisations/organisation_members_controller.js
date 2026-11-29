@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
     static values = { path: String };
-    static targets = ["paginator", "search_input"];
+    static targets = ["paginator", "page_number", "search_input"];
 
     connect() {
         this._reloadTimer = null;
@@ -20,7 +20,7 @@ export default class extends Controller {
         } else {
             url.searchParams.set("paginator", "20");
         }
-        url.searchParams.set("page", "1");
+        url.searchParams.set("page", this.pageNumberTarget.value);
         const searchEl = this.hasSearchInputTarget ? this.searchInputTarget : document.getElementById("search_term");
         url.searchParams.set("search_term", searchEl ? (searchEl.value ?? "") : "");
         if (window.Turbo) {

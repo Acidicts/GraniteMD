@@ -10,6 +10,9 @@
         <div class="workspace__members-actions">
             <input class="search-term-input" autocomplete="off" type="text" id="search_term" placeholder="Search by username…" value="<%= params[:search_term].to_s %>" data-dashboard--organisations--organisation-members-target="search_input" data-action="input->dashboard--organisations--organisation-members#search">
             <div class="workspace__members-actions__right-side">
+                <div class="page-number-container">
+                    <span>Page</span><input class="page-number-input" value=<%= params[:page].to_s.strip.present? ? params[:page].to_s.strip.to_i : "1" %> type="number" data-dashboard--organisations--organisation-members-target="page_number" data-action="change->dashboard--organisations--organisation-members#reload">
+                </div>
                 <div class="paginator-container">
                     <% selected_per_page = params[:paginator].presence || "10" %>
                     <select id="paginator" name="paginator" data-dashboard--organisations--organisation-members-target="paginator" data-action="change->dashboard--organisations--organisation-members#reload">
