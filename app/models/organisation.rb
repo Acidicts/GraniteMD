@@ -91,7 +91,11 @@ class Organisation < ApplicationRecord
         if membership
           membership.update!(status: :accepted, role: :owner) unless membership.accepted? && membership.owner?
         else
-          organisation_memberships.create!(user: self.owner, status: :accepted, role: :owner)
+          if persisted?
+            organisation_memberships.create!(user: self.owner, status: :accepted, role: :owner)
+          else
+            organisation_memberships.build(user: self.owner, status: :accepted, role: :owner)
+          end
         end
       else
         promoted = organisation_memberships.where(status: :accepted, role: %i[admin member]).order(role: :desc, created_at: :asc).first
@@ -104,6 +108,8 @@ class Organisation < ApplicationRecord
         end
       end
     end
+
+    return unless persisted?
 
     users.where.not(id: organisation_memberships.select(:user_id)).find_each do |user|
       role = user.id == owner_id ? :owner : :member
