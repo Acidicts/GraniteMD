@@ -25,12 +25,14 @@ class Team < ApplicationRecord
   has_and_belongs_to_many :users
 
   attribute :public_id, :string
-  attribute :name, :string, default: -> { "team#{public_id}" }
+  attribute :name, :string
 
   normalizes :public_id, with: ->(u) { u.strip.downcase }
+  normalizes :name, with: ->(n) { n.strip }
   validates :public_id, uniqueness: { case_sensitive: false }
 
   before_validation :ensure_public_id, if: -> { public_id.blank? }
+  before_validation :ensure_name, if: -> { name.blank? }
 
   has_one_attached :team_icon do |attachable|
     attachable.variant :thumb, resize_to_limit: [ 400, 400 ], format: :webp, saver: { quality: 75, strip: true }
@@ -44,5 +46,9 @@ class Team < ApplicationRecord
       self.public_id = SecureRandom.alphanumeric(8).downcase
       break unless self.class.where("LOWER(public_id) = ?", public_id).exists?
     end
+  end
+
+  def ensure_name
+    self.name = "team#{public_id}"
   end
 end

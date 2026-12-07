@@ -22,8 +22,8 @@
 #
 FactoryBot.define do
   factory :team do
-    user { nil }
-    organisation { nil }
-    name { "MyString" }
+    association :user
+    association :organisation
+    name { "My Team" }
   end
 end
