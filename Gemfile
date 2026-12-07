@@ -33,7 +33,7 @@ gem "erb", ">= 6.0.4"
 
 # Image
 gem "ruby-vips"
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0", ">= 2.0.3"
 
 # CSV parsing (standard library up to Ruby 3.3; a bundled gem since 3.4)
 gem "csv"
