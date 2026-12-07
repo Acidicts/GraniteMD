@@ -1,0 +1,5 @@
+<%= turbo_frame_tag "workspace_show_content-teams" do %>
+    <div class="teams">
+        <%= render partial: "dashboard/organisations/teams/team", collection: @teams %>
+    </div>
+<% end %>

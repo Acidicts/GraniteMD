@@ -108,6 +108,11 @@
     text-align: center;
 }
 
+.member__image-pfp img {
+    max-width: 2rem;
+    max-height: 2rem;
+}
+
 .member__image-pfp p {
     margin: 0.5rem;
     transform: translateY(-5%);

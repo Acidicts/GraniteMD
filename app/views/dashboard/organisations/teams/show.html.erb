@@ -1,2 +1,54 @@
-<h1>Dashboard::Organisations::Teams#show</h1>
-<p>Find me in app/views/dashboard/organisations/teams/show.html.erb</p>
+<%= turbo_frame_tag "workspace_show_content" do %>
+    <div class="workspace__team-show">
+        <%= stylesheet_link_tag "pages/dashboard/organisations/teams/show" %>
+
+        <%= render "dashboard/organisations/organisations_navbar" %>
+
+        <div class="team-show">
+            <div class="team-show__header">
+                <div class="team-show__identity">
+                    <div class="team-show__icon">
+                        <% if @team.team_icon&.attached? %>
+                            <%= image_tag @team.team_icon, class: "team-show__icon-image" %>
+                        <% else %>
+                            <span class="team-show__icon-fallback"><%= @team.name.to_s.first&.upcase %></span>
+                        <% end %>
+                    </div>
+
+                    <div class="team-show__title-group">
+                        <h2 class="team-show__name"><%= @team.name %></h2>
+                        <p class="team-show__meta"><%= pluralize(@team.users.count, "member") %></p>
+                    </div>
+                </div>
+
+                <div class="team-show__actions">
+                    <%= link_to "Back to teams", dashboard_organisation_teams_path(@organisation), class: "btn btn-secondary" %>
+                </div>
+            </div>
+
+            <div class="team-show__section">
+                <h3 class="team-show__section-title">Members</h3>
+
+                <% members = @team.users.with_attached_pfp_image.order(:username, :id) %>
+                <% if members.any? %>
+                    <div class="team-show__members">
+                        <% members.each do |member| %>
+                            <div class="team-show__member">
+                                <div class="team-show__member-avatar">
+                                    <% if member.pfp_image.attached? %>
+                                        <%= image_tag member.pfp_image, class: "team-show__member-avatar-image" %>
+                                    <% else %>
+                                        <span class="team-show__member-avatar-fallback"><%= member.username.to_s.strip.first&.upcase %></span>
+                                    <% end %>
+                                </div>
+                                <span class="team-show__member-name"><%= member.username %></span>
+                            </div>
+                        <% end %>
+                    </div>
+                <% else %>
+                    <p class="team-show__empty">No members in this team yet.</p>
+                <% end %>
+            </div>
+        </div>
+    </div>
+<% end %>

@@ -1,2 +1,68 @@
-<h1>Dashboard::Organisations::Teams#new</h1>
-<p>Find me in app/views/dashboard/organisations/teams/new.html.erb</p>
+<%= turbo_frame_tag "workspace_show_content" do %>
+    <%= render "dashboard/organisations/organisations_navbar" %>
+
+    <%= stylesheet_link_tag "components/forms.css" %>
+    <%= stylesheet_link_tag "pages/dashboard/organisations/teams/new" %>
+    
+    <div class="team__container">
+        <%= form_with model: @team, url: dashboard_organisation_teams_path(@organisation), method: :post, class: "workspace__teams-creation-form" do |f| %>
+            <% if @team.errors.any? %>
+                <div class="form-errors">
+                    <p><%= pluralize(@team.errors.count, "error") %> prevented this team from being saved:</p>
+                    <ul>
+                        <% @team.errors.full_messages.each do |message| %>
+                            <li><%= message %></li>
+                        <% end %>
+                    </ul>
+                </div>
+            <% end %>
+
+            <div class="team-form__name form_group">
+                <%= f.label "Team Name" %>
+                <%= f.text_field :name, class: "input field" %>
+            </div>
+
+            <div class="team-form__icon">
+                <%= f.file_field :team_icon, class: "file" %>
+            </div>
+
+            <div class="team-form__members form_group">
+                <%= f.label :user_ids, "Members" %>
+                <% if @members.any? %>
+                    <div class="team-form__members-list">
+                        <%= f.collection_check_boxes :user_ids, @members, :id, :username do |b| %>
+                            <label class="team-form__member-option">
+                                <%= b.check_box class: "team-form__member-checkbox" %>
+                                <span class="team-form__member-tick" aria-hidden="true"></span>
+                                <span class="team-form__member-avatar">
+                                    <% if b.object.pfp_image.attached? %>
+                                        <%= image_tag b.object.pfp_image, class: "team-form__member-avatar-image" %>
+                                    <% else %>
+                                        <span class="team-form__member-avatar-fallback"><%= b.object.username.to_s.first&.upcase %></span>
+                                    <% end %>
+                                </span>
+                                <span class="team-form__member-name"><%= b.text %></span>
+                                <% role = @member_roles_by_user_id[b.object.id] %>
+                                <% if role.present? %>
+                                    <span class="team-form__member-role"><%= role.humanize %></span>
+                                <% end %>
+                            </label>
+                        <% end %>
+                    </div>
+                <% else %>
+                    <p class="team-form__members-empty">No organisation members available.</p>
+                <% end %>
+            </div>
+
+            <div class="team-form__actions">
+                <%= link_to "Cancel", dashboard_organisation_teams_path(@organisation), class: "btn btn-secondary" %>
+                <%= f.submit "Create Team", class: "btn btn-primary" %>
+            </div>
+        <% end %>
+
+        <div class="team-about__div">
+            <strong>Why use teams?</strong>
+            <p>Teams allow select groups of users to own certain shared workspaces instead of storing it organisation wide.</p>
+        </div>
+    </div>
+<% end %>

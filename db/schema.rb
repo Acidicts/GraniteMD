@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_212838) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_201342) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -84,9 +84,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_212838) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.text "pitch"
-    t.boolean "appeal_locked", default: false, null: false
+    t.boolean "appeal_locked"
     t.string "public_id"
-    t.index ["public_id"], name: "index_organisation_applications_on_public_id", unique: true
   end
 
   create_table "organisation_memberships", force: :cascade do |t|
@@ -96,7 +95,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_212838) do
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["organisation_id", "user_id"], name: "index_organisation_memberships_on_organisation_id_and_user_id", unique: true
     t.index ["organisation_id"], name: "index_organisation_memberships_on_organisation_id"
     t.index ["user_id"], name: "index_organisation_memberships_on_user_id"
   end
@@ -107,7 +105,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_212838) do
     t.datetime "updated_at", null: false
     t.string "public_id"
     t.bigint "organisation_application_id"
-    t.bigint "owner_id"
+    t.integer "owner_id"
     t.index ["organisation_application_id"], name: "index_organisations_on_organisation_application_id"
     t.index ["public_id"], name: "index_organisations_on_public_id", unique: true
   end
@@ -321,6 +319,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_212838) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "teams", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "organisation_id", null: false
+    t.string "name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "public_id"
+    t.index ["organisation_id"], name: "index_teams_on_organisation_id"
+    t.index ["user_id"], name: "index_teams_on_user_id"
+  end
+
+  create_table "teams_users", id: false, force: :cascade do |t|
+    t.bigint "team_id", null: false
+    t.bigint "user_id", null: false
+    t.index ["team_id", "user_id"], name: "index_teams_users_on_team_id_and_user_id", unique: true
+    t.index ["team_id"], name: "index_teams_users_on_team_id"
+    t.index ["user_id"], name: "index_teams_users_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email_address", null: false
     t.string "password_digest", null: false
@@ -387,6 +404,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_212838) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "teams", "organisations"
+  add_foreign_key "teams", "users"
+  add_foreign_key "teams_users", "teams"
+  add_foreign_key "teams_users", "users"
   add_foreign_key "users", "organisations", column: "organisation_locked_id"
   add_foreign_key "users_workspaces", "users"
   add_foreign_key "users_workspaces", "workspaces"

@@ -36,6 +36,9 @@ class User < ApplicationRecord
 
   has_and_belongs_to_many :workspaces
   has_and_belongs_to_many :organisations
+
+  has_and_belongs_to_many :teams
+
   has_many :organisation_memberships, dependent: :destroy
 
   has_many :notifications, dependent: :destroy

@@ -1,0 +1,89 @@
+.teams {
+    margin-top: 1rem;
+}
+
+.team {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+
+    margin: 0;
+    background-color: var(--surface-1);
+    width: 100%;
+    padding: 0.75rem 1rem;
+    box-sizing: border-box;
+
+    transition: all 0.3s ease-out;
+}
+
+.team:nth-child(odd) {
+    background-color: var(--surface-2);
+}
+
+.team:nth-child(even):hover {
+    scale: 1.01;
+    background-color: color-mix(in srgb, var(--surface-1) 90%, var(--text));
+}
+
+.team:nth-child(odd):hover {
+    scale: 1.01;
+    background-color: color-mix(in srgb, var(--surface-2) 90%, var(--text));
+}
+
+.team:first-child {
+    border-radius: 1rem 1rem 0 0;
+}
+
+.team:last-child {
+    border-radius: 0 0 1rem 1rem;
+}
+
+.team:only-child {
+    border-radius: 1rem;
+}
+
+.team__icon {
+    background-color: var(--surface-3);
+    border-radius: 0.75rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.team__icon-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.team__icon-fallback {
+    color: var(--accent);
+    font-weight: 600;
+    line-height: 1;
+}
+
+.team__content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.team__name {
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.team__actions {
+    margin-left: auto;
+    flex-shrink: 0;
+}

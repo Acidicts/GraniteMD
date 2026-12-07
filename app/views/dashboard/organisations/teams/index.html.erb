@@ -1,6 +1,35 @@
 <%= turbo_frame_tag "workspace_show_content" do %>
-  <%= render "dashboard/organisations/organisations_navbar" %>
-  <div class="workspace__members-actions">
-    <%= link_to "Back to Organisations", dashboard_organisations_path, class: "btn btn-secondary", data: { turbo_frame: "_top" } %>
-  </div>
+    <div class="workspace__members-container"
+        data-controller="dashboard--organisations--organisation-members" 
+        data-dashboard--organisations--organisation-members-path-value="<%= dashboard_organisation_teams_path(@organisation) %>">
+        
+        <%= stylesheet_link_tag "pages/dashboard/organisations/members/index" %>
+        <%= stylesheet_link_tag "pages/dashboard/organisations/teams/index" %>
+
+        <%= render "dashboard/organisations/organisations_navbar" %>
+        
+        <div class="workspace__members-actions">
+            <input class="search-term-input" autocomplete="off" type="text" id="search_term" placeholder="Search by team name…" value="<%= params[:search_term].to_s %>" data-dashboard--organisations--organisation-members-target="search_input" data-action="input->dashboard--organisations--organisation-members#search">
+            <div class="workspace__members-actions__right-side">
+                <div class="page-number-container">
+                    <span>Page</span><input class="page-number-input" value=<%= params[:page].to_s.strip.present? ? params[:page].to_s.strip.to_i : "1" %> type="number" data-dashboard--organisations--organisation-members-target="page_number" data-action="change->dashboard--organisations--organisation-members#reload">
+                </div>
+                <div class="paginator-container">
+                    <% selected_per_page = params[:paginator].presence || "10" %>
+                    <select id="paginator" name="paginator" data-dashboard--organisations--organisation-members-target="paginator" data-action="change->dashboard--organisations--organisation-members#reload">
+                        <option value="10" <%= "selected" if selected_per_page == "10" %>>10</option>
+                        <option value="20" <%= "selected" if selected_per_page == "20" %>>20</option>
+                        <option value="30" <%= "selected" if selected_per_page == "30" %>>30</option>
+                        <option value="50" <%= "selected" if selected_per_page == "50" %>>50</option>
+                    </select>
+                    <label for="paginator">Per Page</label>
+                </div>
+                <% if org_admin? %>
+                    <%= link_to "New Team", new_dashboard_organisation_team_path(@organisation), class: "btn btn-primary" %>
+                <% end %>
+            </div>
+        </div>
+
+        <%= render "dashboard/organisations/teams/teams" %>
+    </div>
 <% end %>
